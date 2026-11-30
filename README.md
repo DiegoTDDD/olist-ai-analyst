@@ -10,14 +10,14 @@ the trend, and the checks it passed. Code checks every step the model takes, and
 evaluation with known answers runs on a free CI runner.
 
 <!-- LATEST:START -->
-**Latest evaluation:** run [46081026116](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/46081026116) on 2026-11-27 (commit [f7c7bee](https://github.com/DiegoTDDD/olist-ai-analyst/commit/f7c7bee50658e15a80f9a02fe8a6b344393c8ec9)), qwen2.5-coder:7b on a CPU runner, 25 questions. The weekly eval run writes this table ([`scripts/readme_eval.py`](scripts/readme_eval.py)).
+**Latest evaluation:** run [46473097214](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/46473097214) on 2026-11-30 (commit [5d7a2f4](https://github.com/DiegoTDDD/olist-ai-analyst/commit/5d7a2f43d6faf70eadb6435cc39834485b951288)), qwen2.5-coder:7b on a CPU runner, 25 questions. The weekly eval run writes this table ([`scripts/readme_eval.py`](scripts/readme_eval.py)).
 
 | Metric | Value |
 |---|---|
-| Execution accuracy (result matches the reference SQL) | 72% (18 of 25) |
+| Execution accuracy (result matches the reference SQL) | 80% (20 of 25) |
 | Memos whose numbers are all in the query result, each with its own row | 100% (25 of 25) |
 | Valid SQL on the first try / after retries with the error | 88% / 100% |
-| Median time per question | 68 s |
+| Median time per question | 66 s |
 <!-- LATEST:END -->
 
 Full results per question: [eval/results.md](eval/results.md). Every memo: [eval/memos/](eval/memos/).
