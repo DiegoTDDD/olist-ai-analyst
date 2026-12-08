@@ -42,7 +42,13 @@ jobs:
           key: ollama-${{ env.MODEL }}
       - name: Install Ollama and pull the model
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
+          # The install downloads the Ollama release (~1.5 GB) and the connection is sometimes reset
+          # mid-transfer (2026-11-30, 2026-12-07): retry the whole install.
+          for i in 1 2 3 4; do
+            curl -fsSL --retry 3 --retry-all-errors https://ollama.com/install.sh | sh && break
+            echo "Ollama install failed (attempt $i)"; sleep 30
+          done
+          command -v ollama
           ollama serve > /tmp/ollama.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:11434/api/version && break; sleep 2; done
           ollama pull "$MODEL"
