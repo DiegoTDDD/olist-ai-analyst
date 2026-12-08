@@ -76,6 +76,8 @@ counts must match exactly). See [docs/adr/0003](docs/adr/0003-execution-accuracy
 | 2 | prompt and checks fixed after run 1, stricter scoring | 52%† | 92% | 88% |
 | 3 | scoring bug fixed, two ambiguous questions reworded | 68% | 92% | 88% |
 | 4 | numbers must sit next to their own row ([ADR 0005](docs/adr/0005-numbers-next-to-their-own-row.md)) | 72% | 100% | 88% |
+| 5 | none (weekly run) | 80% | 100% | 88% |
+| 6 | none (weekly run) | 72% | 100% | 88% |
 
 \* Scored with a 1% tolerance, which let a count cut short by an unrequested date filter pass.
 † The stricter scoring compared decimals by their binary expansion, so an unrounded sum never
@@ -109,6 +111,12 @@ What each run taught:
   round to 25%, and their order decides the score. It is variance, not a fix; the other seven
   misses are the same as in run 3. The median time doubled (31 s to 68 s) on every question,
   with the same number of model calls, so the runner was slower, not the pipeline.
+- **Runs 5 and 6** ([46473097214](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/46473097214),
+  [48093385153](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/48093385153)), weekly, with
+  no change to the pipeline. Run 5 also got q05 (late-delivery rate by state) and q21 right, 80%;
+  run 6 missed them again, the same seven misses as run 4. In run 6 the model wrote q05's SQL three
+  times with a column outside its GROUP BY and gave up, the one question without valid SQL. So the
+  score moves by about two questions between identical runs; a change has to beat that to count.
 
 ## Limits
 
