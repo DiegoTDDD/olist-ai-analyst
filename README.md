@@ -10,14 +10,16 @@ the trend, and the checks it passed. Code checks every step the model takes, and
 evaluation with known answers runs on a free CI runner.
 
 <!-- LATEST:START -->
-**Latest evaluation:** run [46473097214](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/46473097214) on 2026-11-30 (commit [5d7a2f4](https://github.com/DiegoTDDD/olist-ai-analyst/commit/5d7a2f43d6faf70eadb6435cc39834485b951288)), qwen2.5-coder:7b on a CPU runner, 25 questions. The weekly eval run writes this table ([`scripts/readme_eval.py`](scripts/readme_eval.py)).
+**Latest evaluation:** run [48093385153](https://github.com/DiegoTDDD/olist-ai-analyst/actions/runs/48093385153) on 2026-12-08 (commit [7175606](https://github.com/DiegoTDDD/olist-ai-analyst/commit/71756062cd207b1a5019d1d04cb82720d7b73d38)), qwen2.5-coder:7b on a CPU runner, 25 questions. The weekly eval run writes this table ([`scripts/readme_eval.py`](scripts/readme_eval.py)).
 
 | Metric | Value |
 |---|---|
-| Execution accuracy (result matches the reference SQL) | 80% (20 of 25) |
-| Memos whose numbers are all in the query result, each with its own row | 100% (25 of 25) |
-| Valid SQL on the first try / after retries with the error | 88% / 100% |
-| Median time per question | 66 s |
+| Execution accuracy (result matches the reference SQL) | 72% (18 of 25) |
+| Memos whose numbers are all in the query result, each with its own row | 96% (24 of 25) |
+| Valid SQL on the first try / after retries with the error | 88% / 96% |
+| Median time per question | 46 s |
+
+Memos marked **Unverified** because a number is not in their query result or is next to the wrong row: [q05](eval/memos/q05.md) ().
 <!-- LATEST:END -->
 
 Full results per question: [eval/results.md](eval/results.md). Every memo: [eval/memos/](eval/memos/).

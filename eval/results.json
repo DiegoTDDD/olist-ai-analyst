@@ -2,13 +2,13 @@
   "summary": {
     "model": "qwen2.5-coder:7b",
     "questions": 25,
-    "execution_accuracy": 0.8,
+    "execution_accuracy": 0.72,
     "grounded_memos": 1.0,
     "misattributed_memos": 0,
     "sql_ok_first_try": 0.88,
-    "sql_ok_after_retries": 1.0,
-    "median_seconds": 66.1,
-    "run_at": "2026-11-30"
+    "sql_ok_after_retries": 0.96,
+    "median_seconds": 46.3,
+    "run_at": "2026-12-08"
   },
   "questions": [
     {
@@ -23,7 +23,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 106.9,
+      "seconds": 67.6,
       "sql": "SELECT COUNT(order_id) AS delivered_orders FROM orders WHERE status = 'delivered'",
       "reference_sql": "SELECT count(*) AS delivered_orders FROM orders WHERE status = 'delivered'"
     },
@@ -39,7 +39,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 48.1,
+      "seconds": 32.3,
       "sql": "SELECT ROUND(SUM(is_late::INTEGER) / COUNT(order_id), 4) AS late_delivery_rate FROM orders WHERE status = 'delivered'",
       "reference_sql": "SELECT round(avg(is_late::INTEGER), 4) AS late_rate FROM orders WHERE status = 'delivered'"
     },
@@ -55,7 +55,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 57.8,
+      "seconds": 39.5,
       "sql": "SELECT AVG(review_score) AS avg_review_score, is_late FROM orders WHERE review_score IS NOT NULL GROUP BY is_late",
       "reference_sql": "SELECT is_late, round(avg(review_score), 2) AS avg_review FROM orders WHERE is_late IS NOT NULL GROUP BY is_late ORDER BY is_late"
     },
@@ -71,24 +71,24 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 74.6,
+      "seconds": 53.7,
       "sql": "SELECT category, SUM(price) AS total_revenue FROM order_items GROUP BY category ORDER BY total_revenue DESC LIMIT 5",
       "reference_sql": "SELECT category, round(sum(price), 2) AS revenue FROM order_items GROUP BY category ORDER BY revenue DESC LIMIT 5"
     },
     {
       "id": "q05",
       "question": "Which 5 customer states have the highest late delivery rate, among states with at least 1000 delivered orders?",
-      "correct": true,
-      "grounded": true,
+      "correct": false,
+      "grounded": false,
       "sql_ok_first_try": false,
-      "attempts": 2,
-      "failed": null,
-      "numbers_checked": 6,
+      "attempts": 3,
+      "failed": "no valid SQL after 3 attempts; last error: the query failed: Binder Error: column \"late_count\" must appear in the GROUP BY clause or must be part of an aggregate function.",
+      "numbers_checked": 0,
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 3,
-      "seconds": 120.4,
-      "sql": "WITH delivered_orders AS ( SELECT customer_state, COUNT(*) AS order_count FROM orders WHERE status = 'delivered' GROUP BY customer_state HAVING COUNT(*) >= 1000 ) SELECT delivered_orders.customer_state, ROUND(SUM(CASE WHEN orders.is_late THEN 1 ELSE 0 END) * 1.0 / COUNT(*), 4) AS late_delivery_rate FROM orders JOIN delivered_orders ON orders.customer_state = delivered_orders.customer_state WHERE orders.status = 'delivered' GROUP BY delivered_orders.customer_state ORDER BY late_delivery_rate DESC LIMIT 5",
+      "seconds": 80.1,
+      "sql": "",
       "reference_sql": "SELECT customer_state, round(avg(is_late::INTEGER), 4) AS late_rate FROM orders WHERE is_late IS NOT NULL GROUP BY customer_state HAVING count(*) >= 1000 ORDER BY late_rate DESC LIMIT 5"
     },
     {
@@ -99,11 +99,11 @@
       "sql_ok_first_try": true,
       "attempts": 1,
       "failed": null,
-      "numbers_checked": 6,
+      "numbers_checked": 7,
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 96.6,
+      "seconds": 67.0,
       "sql": "SELECT purchase_month, COUNT(order_id) AS order_count FROM orders WHERE purchase_month BETWEEN '2017-01-01' AND '2018-08-01' GROUP BY purchase_month ORDER BY purchase_month",
       "reference_sql": "SELECT purchase_month, count(*) AS orders FROM orders WHERE purchase_month BETWEEN DATE '2017-01-01' AND DATE '2018-08-01' GROUP BY purchase_month ORDER BY purchase_month"
     },
@@ -119,7 +119,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 73.3,
+      "seconds": 54.4,
       "sql": "SELECT payment_type, ROUND(SUM(payment_value) / (SELECT SUM(payment_value) FROM orders), 4) AS payment_type_share FROM orders GROUP BY payment_type ORDER BY payment_type_share DESC",
       "reference_sql": "SELECT payment_type, round(count(*) / sum(count(*)) OVER (), 4) AS share FROM orders WHERE payment_type IN ('credit_card', 'boleto', 'voucher', 'debit_card') GROUP BY payment_type ORDER BY share DESC"
     },
@@ -135,7 +135,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 45.4,
+      "seconds": 32.0,
       "sql": "SELECT AVG(delivery_days) AS avg_delivery_days FROM orders WHERE status = 'delivered'",
       "reference_sql": "SELECT round(avg(delivery_days), 2) AS avg_delivery_days FROM orders WHERE status = 'delivered'"
     },
@@ -151,7 +151,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 66.1,
+      "seconds": 47.2,
       "sql": "SELECT customer_state, AVG(delivery_days) AS avg_delivery_days FROM orders WHERE delivery_days IS NOT NULL AND purchase_month BETWEEN '2017-01-01' AND '2018-08-01' GROUP BY customer_state ORDER BY avg_delivery_days DESC LIMIT 5",
       "reference_sql": "SELECT customer_state, round(avg(delivery_days), 2) AS avg_delivery_days FROM orders WHERE status = 'delivered' GROUP BY customer_state ORDER BY avg_delivery_days DESC LIMIT 5"
     },
@@ -167,8 +167,8 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 3,
-      "seconds": 83.8,
-      "sql": "SELECT ROUND(SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) / COUNT(DISTINCT customer_unique_id), 4) AS share_customers_with_multiple_orders FROM ( SELECT customer_unique_id, COUNT(order_id) AS order_count FROM orders GROUP BY customer_unique_id ) AS customer_order_counts",
+      "seconds": 58.1,
+      "sql": "SELECT ROUND(SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) / COUNT(DISTINCT customer_unique_id), 4) AS share_customers_with_multiple_orders FROM ( SELECT customer_unique_id, COUNT(order_id) AS order_count FROM orders GROUP BY customer_unique_id ) AS customer_orders",
       "reference_sql": "SELECT round(avg((n > 1)::INTEGER), 4) AS repeat_share FROM (SELECT customer_unique_id, count(*) AS n FROM orders GROUP BY customer_unique_id)"
     },
     {
@@ -183,7 +183,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 47.9,
+      "seconds": 34.9,
       "sql": "SELECT AVG(payment_value) AS avg_payment_per_delivered_order FROM orders WHERE status = 'delivered'",
       "reference_sql": "SELECT round(avg(payment_value), 2) AS avg_order_value FROM orders WHERE status = 'delivered'"
     },
@@ -199,7 +199,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 83.3,
+      "seconds": 58.8,
       "sql": "SELECT seller_id, seller_state, SUM(price) AS total_revenue FROM orders JOIN order_items ON orders.order_id = order_items.order_id GROUP BY seller_id, seller_state ORDER BY total_revenue DESC LIMIT 5",
       "reference_sql": "SELECT i.seller_id, i.seller_state, round(sum(i.price), 2) AS revenue FROM order_items i GROUP BY i.seller_id, i.seller_state ORDER BY revenue DESC LIMIT 5"
     },
@@ -215,7 +215,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 3,
-      "seconds": 67.0,
+      "seconds": 46.3,
       "sql": "SELECT ROUND(SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) / COUNT(order_id), 4) AS cancellation_rate FROM orders",
       "reference_sql": "SELECT round(avg((status = 'canceled')::INTEGER), 4) AS canceled_share FROM orders"
     },
@@ -231,7 +231,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 52.9,
+      "seconds": 37.8,
       "sql": "SELECT seller_state, COUNT(DISTINCT seller_id) AS seller_count FROM sellers GROUP BY seller_state ORDER BY seller_count DESC LIMIT 3",
       "reference_sql": "SELECT seller_state, count(*) AS sellers FROM sellers GROUP BY seller_state ORDER BY sellers DESC LIMIT 3"
     },
@@ -247,8 +247,8 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 3,
-      "seconds": 90.7,
-      "sql": "SELECT category, ROUND(SUM(freight_value) / SUM(price), 2) AS freight_share FROM order_items GROUP BY category HAVING COUNT(*) >= 500 ORDER BY freight_share DESC LIMIT 5",
+      "seconds": 70.2,
+      "sql": "SELECT category, ROUND(SUM(freight_value) / SUM(price), 2) AS freight_share FROM order_items WHERE category != 'unknown' GROUP BY category HAVING COUNT(*) >= 500 ORDER BY freight_share DESC LIMIT 5",
       "reference_sql": "SELECT category, round(sum(freight_value) / sum(price), 4) AS freight_ratio FROM order_items GROUP BY category HAVING count(*) >= 500 ORDER BY freight_ratio DESC LIMIT 5"
     },
     {
@@ -263,7 +263,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 52.2,
+      "seconds": 37.8,
       "sql": "SELECT AVG(review_score) AS avg_review_score FROM orders WHERE is_late = TRUE AND days_late > 10",
       "reference_sql": "SELECT round(avg(review_score), 2) AS avg_review FROM orders WHERE days_late > 10"
     },
@@ -279,7 +279,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 49.3,
+      "seconds": 38.2,
       "sql": "SELECT AVG(installments) AS avg_installments FROM orders WHERE payment_type = 'credit_card'",
       "reference_sql": "SELECT round(avg(installments), 2) AS avg_installments FROM orders WHERE payment_type = 'credit_card'"
     },
@@ -295,7 +295,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 56.1,
+      "seconds": 39.5,
       "sql": "SELECT SUM(payment_value) AS total_payment_value FROM orders WHERE purchase_month BETWEEN '2017-01-01' AND '2017-12-01'",
       "reference_sql": "SELECT round(sum(payment_value), 2) AS total_paid FROM orders WHERE year(purchased_at) = 2017"
     },
@@ -311,8 +311,8 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 57.9,
-      "sql": "SELECT ROUND(SUM(review_score = 1)::FLOAT / COUNT(order_id), 4) AS one_star_review_rate FROM orders WHERE status = 'delivered' AND review_score IS NOT NULL",
+      "seconds": 39.2,
+      "sql": "SELECT ROUND(SUM(review_score = 1)::FLOAT / COUNT(order_id), 4) AS share_1_star_reviews FROM orders WHERE status = 'delivered' AND review_score IS NOT NULL",
       "reference_sql": "SELECT round(avg((review_score = 1)::INTEGER), 4) AS one_star_share FROM orders WHERE status = 'delivered' AND review_score IS NOT NULL"
     },
     {
@@ -327,14 +327,14 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 112.3,
+      "seconds": 71.3,
       "sql": "WITH monthly_data AS ( SELECT purchase_month, AVG(is_late::INTEGER) AS late_delivery_rate FROM orders WHERE purchase_month BETWEEN '2017-01-01' AND '2018-08-01' GROUP BY purchase_month ) SELECT purchase_month, ROUND(late_delivery_rate, 4) AS late_delivery_rate FROM monthly_data ORDER BY purchase_month",
       "reference_sql": "SELECT purchase_month, round(avg(is_late::INTEGER), 4) AS late_rate FROM orders WHERE is_late IS NOT NULL AND purchase_month BETWEEN DATE '2017-01-01' AND DATE '2018-08-01' GROUP BY purchase_month ORDER BY purchase_month"
     },
     {
       "id": "q21",
       "question": "What share of item revenue comes from sellers in S\u00e3o Paulo state (SP)?",
-      "correct": true,
+      "correct": false,
       "grounded": true,
       "sql_ok_first_try": true,
       "attempts": 1,
@@ -343,8 +343,8 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 62.6,
-      "sql": "SELECT ROUND(SUM(CASE WHEN sellers.seller_state = 'SP' THEN order_items.price ELSE 0 END) / SUM(order_items.price), 4) AS sp_revenue_share FROM order_items JOIN sellers ON order_items.seller_id = sellers.seller_id",
+      "seconds": 38.9,
+      "sql": "SELECT ROUND(SUM(CASE WHEN seller_state = 'SP' THEN items_value ELSE 0 END) / SUM(items_value), 4) AS sp_revenue_share FROM orders JOIN order_items ON orders.order_id = order_items.order_id",
       "reference_sql": "SELECT round(sum(price) FILTER (WHERE seller_state = 'SP') / sum(price), 4) AS sp_share FROM order_items"
     },
     {
@@ -355,12 +355,12 @@
       "sql_ok_first_try": false,
       "attempts": 2,
       "failed": null,
-      "numbers_checked": 3,
+      "numbers_checked": 4,
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 3,
-      "seconds": 95.3,
-      "sql": "SELECT category, AVG(review_score) AS avg_review_score FROM orders JOIN order_items ON orders.order_id = order_items.order_id WHERE category != 'unknown' AND review_score IS NOT NULL GROUP BY category HAVING COUNT(order_items.order_id) >= 1000 ORDER BY avg_review_score ASC LIMIT 3",
+      "seconds": 64.5,
+      "sql": "SELECT category, AVG(review_score) AS avg_review_score FROM orders JOIN order_items ON orders.order_id = order_items.order_id WHERE category != 'unknown' GROUP BY category HAVING COUNT(order_items.order_id) >= 1000 ORDER BY avg_review_score ASC LIMIT 3",
       "reference_sql": "SELECT i.category, round(avg(o.review_score), 2) AS avg_review FROM orders o JOIN order_items i ON i.order_id = o.order_id AND i.item_seq = 1 WHERE o.review_score IS NOT NULL AND i.category <> 'unknown' GROUP BY i.category HAVING count(*) >= 1000 ORDER BY avg_review LIMIT 3"
     },
     {
@@ -375,7 +375,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 57.8,
+      "seconds": 39.5,
       "sql": "SELECT AVG(items) AS avg_items_per_order FROM orders WHERE items > 0",
       "reference_sql": "SELECT round(avg(items), 2) AS avg_items FROM orders WHERE items > 0"
     },
@@ -391,7 +391,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 57.6,
+      "seconds": 39.9,
       "sql": "SELECT purchase_month, COUNT(order_id) AS order_count FROM orders WHERE purchase_month BETWEEN '2017-01-01' AND '2018-08-01' GROUP BY purchase_month ORDER BY order_count DESC LIMIT 1",
       "reference_sql": "SELECT purchase_month, count(*) AS orders FROM orders WHERE purchase_month BETWEEN DATE '2017-01-01' AND DATE '2018-08-01' GROUP BY purchase_month ORDER BY orders DESC LIMIT 1"
     },
@@ -407,7 +407,7 @@
       "unsupported_numbers": [],
       "misattributed_numbers": [],
       "llm_calls": 2,
-      "seconds": 68.4,
+      "seconds": 46.3,
       "sql": "SELECT ROUND(SUM(CASE WHEN o.customer_state = s.seller_state THEN 1 ELSE 0 END) / COUNT(*), 4) AS prop_shipped_to_seller_state FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN sellers s ON oi.seller_id = s.seller_id",
       "reference_sql": "SELECT round(avg((i.seller_state = o.customer_state)::INTEGER), 4) AS same_state_share FROM orders o JOIN order_items i ON i.order_id = o.order_id AND i.item_seq = 1"
     }
