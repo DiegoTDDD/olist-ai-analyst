@@ -155,3 +155,7 @@ scripted model, so they need neither the data nor a model.
 [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce),
 CC BY-NC-SA 4.0. The same data feeds [olist-analytics](https://github.com/DiegoTDDD/olist-analytics),
 the dbt project in this portfolio.
+
+## License
+
+[MIT](LICENSE)
