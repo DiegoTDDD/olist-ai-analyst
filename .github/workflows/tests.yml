@@ -20,7 +20,7 @@ jobs:
       - name: Type check
         run: mypy
       - name: Tests (build code on a small fixture, SQL checks, number checks, scoring, the pipeline with a scripted model)
-        run: pytest -q
+        run: pytest -q --cov --cov-report=term
 
   data:
     runs-on: ubuntu-latest
