@@ -17,6 +17,8 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - name: Lint
         run: ruff check . && ruff format --check .
+      - name: Type check
+        run: mypy
       - name: Tests (build code on a small fixture, SQL checks, number checks, scoring, the pipeline with a scripted model)
         run: pytest -q
 

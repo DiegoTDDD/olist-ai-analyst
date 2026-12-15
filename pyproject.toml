@@ -17,6 +17,15 @@ include = ["analyst*"]
 testpaths = ["tests"]
 pythonpath = ["."]
 
+[tool.mypy]
+python_version = "3.11"
+files = ["analyst", "scripts"]
+explicit_package_bases = true
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
 [tool.ruff]
 # The pip-audit script is shared unchanged by every repository's security workflow.
 extend-exclude = [".github/scripts"]

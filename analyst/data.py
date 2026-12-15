@@ -158,7 +158,7 @@ def build(raw_dir: Path = RAW_DIR, database: Path = DATABASE) -> dict[str, int]:
             # quoted, and then fails on later rows that are (a city name with a comma).
             con.execute(f"CREATE OR REPLACE TEMP TABLE {table} AS SELECT * FROM read_csv_auto('{path}', quote='\"')")
         con.execute(_BUILD)
-        counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in SCHEMA}
+        counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchall()[0][0] for t in SCHEMA}
     finally:
         con.close()
     return counts

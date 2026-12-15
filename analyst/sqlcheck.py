@@ -55,7 +55,7 @@ def check(con: duckdb.DuckDBPyConnection, sql: str) -> str:
         tables = con.get_table_names(sql)
     except duckdb.Error as exc:
         raise SQLRejected(f"the SQL does not parse: {exc}") from exc
-    tree = con.execute("SELECT json_serialize_sql(?)", [sql]).fetchone()[0]
+    tree = con.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()[0][0]
     if '"TABLE_FUNCTION"' in tree:
         raise SQLRejected(f"table functions are not allowed; query only {sorted(SCHEMA)}")
     unknown = sorted(t for t in tables if t.split(".")[-1] not in SCHEMA)
