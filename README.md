@@ -76,6 +76,11 @@ counts must match exactly). See [docs/adr/0003](docs/adr/0003-execution-accuracy
 | 4 | numbers must sit next to their own row ([ADR 0005](docs/adr/0005-numbers-next-to-their-own-row.md)) | 72% | 100% | 88% |
 | 5 | none (weekly run) | 80% | 100% | 88% |
 | 6 | none (weekly run) | 72% | 100% | 88% |
+| 7 | none (weekly run) | 80% | 100% | 88% |
+
+Runs 4 to 7 ran the same code: execution accuracy moved between 72% and 80% with no change, which is the
+run-to-run spread of a 7B model on a CPU runner. Every weekly run is appended to
+[eval/history.jsonl](eval/history.jsonl); the table at the top always shows the latest one.
 
 \* Scored with a 1% tolerance, which let a count cut short by an unrequested date filter pass.
 † The stricter scoring compared decimals by their binary expansion, so an unrounded sum never
