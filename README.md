@@ -128,8 +128,8 @@ What each run taught:
   but looser wording is not judged. Execution accuracy is what catches a wrong answer.
 - Execution accuracy scores the SQL, not the recommendation.
 - 25 questions is a small set, and the questions were written by the same person who wrote the
-  pipeline. Three were reworded after a run, as listed above.
-- A CPU runner takes about half a minute per question: fine for a weekly eval and a CLI, not
+  pipeline. Two were reworded after run 2, as listed above.
+- A CPU runner takes about a minute per question: fine for a weekly eval and a CLI, not
   for an interactive product.
 - The data covers 2016 to 2018 and leaves out geolocation, product dimensions and review text.
 
